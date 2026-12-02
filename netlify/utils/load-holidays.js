@@ -23,14 +23,18 @@ async function loadHolidaysFromGitHub() {
 
     const holidaysData = await response.json();
     
-    // Check the correctly nested path
-    if (!holidaysData.holidaysData || !holidaysData.holidaysData.allHolidays || holidaysData.holidaysData.allHolidays.length === 0) {
-      console.log('No holidays found in GitHub file at holidaysData.allHolidays');
+    const hd = holidaysData.holidaysData;
+    const allHolidays = Array.isArray(hd?.allHolidays) && hd.allHolidays.length
+      ? hd.allHolidays
+      : Object.values(hd?.years || {}).flat();
+
+    if (allHolidays.length === 0) {
+      console.log('No holidays found in GitHub file');
       return [];
     }
 
-    // Cache the correct nested array
-    cachedHolidays = holidaysData.holidaysData.allHolidays;
+    // Cache the flattened holidays array
+    cachedHolidays = allHolidays;
     
     // Log using the nested lastUpdated field
     console.log(`Loaded ${cachedHolidays.length} holidays from GitHub (last updated: ${holidaysData.holidaysData.lastUpdated})`);
