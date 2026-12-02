@@ -1,151 +1,562 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Splendid Film Lab - Due Date Calculator</title>
-    <style>
-        body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            max-width: 800px;
-            margin: 0 auto;
-            padding: 20px;
-            line-height: 1.6;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            min-height: 100vh;
-            color: #333;
-        }
-
-        .container {
-            background: white;
-            border-radius: 15px;
-            padding: 40px;
-            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
-            margin: 20px 0;
-        }
-
-        h1 {
-            color: #2c3e50;
-            text-align: center;
-            margin-bottom: 10px;
-            font-size: 2.5em;
-        }
-
-        .subtitle {
-            text-align: center;
-            color: #7f8c8d;
-            margin-bottom: 40px;
-            font-size: 1.2em;
-        }
-
-        .feature {
-            background: #f8f9fa;
-            border-left: 4px solid #667eea;
-            padding: 20px;
-            margin: 20px 0;
-            border-radius: 5px;
-        }
-
-        .feature h3 {
-            margin-top: 0;
-            color: #2c3e50;
-        }
-
-        .install-button {
-            display: block;
-            width: 100%;
-            max-width: 300px;
-            margin: 40px auto;
-            padding: 15px 30px;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            color: white;
-            text-decoration: none;
-            border-radius: 50px;
-            text-align: center;
-            font-size: 1.2em;
-            font-weight: bold;
-            transition: transform 0.2s;
-            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
-        }
-
-        .install-button:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 6px 20px rgba(0,0,0,0.3);
-        }
-
-        .turnaround-info {
-            background: #e8f4fd;
-            border: 1px solid #b3d9f7;
-            padding: 20px;
-            border-radius: 8px;
-            margin: 20px 0;
-        }
-
-        .turnaround-info h3 {
-            margin-top: 0;
-            color: #1565c0;
-        }
-
-        .turnaround-list {
-            margin: 0;
-            padding-left: 20px;
-        }
-
-        .footer {
-            text-align: center;
-            margin-top: 40px;
-            padding-top: 20px;
-            border-top: 1px solid #eee;
-            color: #7f8c8d;
-        }
-
-        .emoji {
-            font-size: 1.2em;
-        }
-    </style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Splendid Photo — Due Date Helper</title>
+  <style>
+    :root {
+      --bg: #202020;
+      --card: #383838;
+      --card-border: #334155;
+      --text: #f8fafc;
+      --muted: #b4b4b4;
+      --accent: #d8aa11;
+      --green: #22c55e;
+      --amber: #f59e0b;
+      --red: #ef4444;
+      --bw: #b8b8b8;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 24px 16px 48px;
+      line-height: 1.5;
+    }
+    .container {
+      max-width: 960px;
+      margin: 0 auto;
+    }
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 24px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--card-border);
+    }
+    h1 {
+      margin: 0;
+      font-size: 1.6rem;
+      font-weight: 700;
+    }
+    .subtitle {
+      color: var(--muted);
+      font-size: 0.95rem;
+      margin-top: 4px;
+    }
+    .clock-box {
+      background: var(--card);
+      border: 1px solid var(--card-border);
+      border-radius: 10px;
+      padding: 10px 16px;
+      text-align: right;
+    }
+    .clock-time {
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: var(--accent);
+      font-variant-numeric: tabular-nums;
+    }
+    .clock-date {
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--card-border);
+      border-radius: 12px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .card.bw { border-left: 4px solid var(--bw); }
+    .card.colour { border-left: 4px solid var(--accent); }
+    .card.override-active { border-color: var(--red); background: rgba(239, 68, 68, 0.08); }
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .card-title {
+      font-weight: 700;
+      font-size: 1.05rem;
+    }
+    .badge {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 999px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .badge-colour { background: rgba(56, 189, 248, 0.15); color: var(--accent); }
+    .badge-bw { background: rgba(167, 139, 250, 0.15); color: var(--bw); }
+    .badge-open { background: rgba(34, 197, 94, 0.15); color: var(--green); }
+    .badge-closed { background: rgba(239, 68, 68, 0.18); color: var(--red); }
+    .due-date {
+      font-size: 1.25rem;
+      font-weight: 700;
+      margin: 4px 0;
+    }
+    .rule-note {
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+    .holiday-note {
+      font-size: 0.82rem;
+      color: var(--amber);
+    }
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--card-border);
+      border-radius: 12px;
+      padding: 20px;
+      margin-bottom: 20px;
+    }
+    .panel h2 {
+      margin: 0 0 12px;
+      font-size: 1.15rem;
+    }
+    .row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+    }
+    select, input[type="text"] {
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--card-border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 0.95rem;
+    }
+    button {
+      border: none;
+      border-radius: 8px;
+      padding: 10px 16px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: opacity 0.15s;
+    }
+    button:hover { opacity: 0.9; }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-primary { background: var(--accent); color: #0f172a; }
+    .btn-danger { background: var(--red); color: #fff; }
+    .btn-success { background: var(--green); color: #0f172a; }
+    .btn-ghost { background: transparent; color: var(--muted); border: 1px solid var(--card-border); }
+    .status-line {
+      margin-top: 10px;
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+    .holiday-box {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+    .holiday-name {
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: var(--amber);
+    }
+  </style>
 </head>
 <body>
-    <div class="container">
-        <h1><span class="emoji">📸</span> Splendid Film Lab</h1>
-        <p class="subtitle">Automatic Due Date Calculator for Lightspeed POS</p>
+  <div class="container">
+    <header>
+      <div>
+        <h1>Splendid Photo — Due Date Helper</h1>
+        <div class="subtitle">Live turnaround calculator, next NZ public holiday &amp; same-day Fast cutoff override</div>
+      </div>
+      <div class="clock-box">
+        <div class="clock-time" id="nzClock">--:--:--</div>
+        <div class="clock-date" id="nzDate">Pacific/Auckland</div>
+      </div>
+    </header>
 
-        <div class="feature">
-            <h3><span class="emoji">🎯</span> Smart Due Date Calculation</h3>
-            <p>Automatically calculates due dates based on your lab's turnaround times and handles business days correctly for B&W film processing.</p>
-        </div>
-
-        <div class="turnaround-info">
-            <h3>Supported Turnaround Times:</h3>
-            <ul class="turnaround-list">
-                <li><strong>FAST:</strong> Same day if ordered before 2pm, otherwise next day (7 days/week)</li>
-                <li><strong>3 Days:</strong> +3 calendar days for C41 film, +3 business days for B&W film</li>
-                <li><strong>1 Week:</strong> +7 calendar days for all film types</li>
-            </ul>
-        </div>
-
-        <div class="feature">
-            <h3><span class="emoji">⚡</span> Seamless Integration</h3>
-            <p>Integrates directly with your Lightspeed POS workflow. The popup appears automatically when lab services are added to a sale, ensuring your staff never forget to set due dates.</p>
-        </div>
-
-        <div class="feature">
-            <h3><span class="emoji">📝</span> Automatic Documentation</h3>
-            <p>Due dates are automatically added to sale notes and custom fields, ensuring they appear on receipts and in your system for tracking.</p>
-        </div>
-
-        <div class="feature">
-            <h3><span class="emoji">🔧</span> Easy Setup</h3>
-            <p>One-click installation automatically configures all necessary webhooks and rules. No manual API configuration required.</p>
-        </div>
-
-        <a href="/.netlify/functions/install" class="install-button">
-            <span class="emoji">🚀</span> Install Now
-        </a>
-
-        <div class="footer">
-            <p>Built specifically for Splendid Film Lab | Powered by Netlify & Lightspeed</p>
-            <p>Need support? Contact your development team for assistance.</p>
-        </div>
+    <div class="panel">
+      <h2>Next Public Holiday</h2>
+      <div class="holiday-box" id="nextHolidayBox">
+        <div>Loading holidays...</div>
+      </div>
     </div>
+
+    <div class="grid" id="turnaroundGrid"></div>
+
+    <div class="panel">
+      <h2>Store / Register Lock &amp; Fast Cutoff Override</h2>
+      <div id="storeSetup" class="row" style="margin-bottom: 14px;">
+        <label for="storeSelect" style="font-size:0.9rem;color:var(--muted);">Lab Location:</label>
+        <select id="storeSelect">
+          <option value="wellington">Wellington</option>
+          <option value="auckland">Auckland</option>
+          <option value="custom">Custom Outlet / Register ID</option>
+          <option value="all">All Locations (Shared)</option>
+        </select>
+        <input type="text" id="customStoreInput" placeholder="e.g. outlet-uuid or register-uuid" style="display:none;min-width:240px;" />
+        <button class="btn-primary" id="lockStoreBtn">Lock Browser to Store</button>
+      </div>
+
+      <div id="storeLockedBar" class="row" style="display:none;margin-bottom:14px;">
+        <span class="badge badge-open" id="lockedStoreBadge">Locked</span>
+        <button class="btn-ghost" id="unlockStoreBtn">Change Store</button>
+      </div>
+
+      <div class="row">
+        <input type="text" id="overrideReason" placeholder="Optional reason (e.g. Lab busy, staff sick)" style="flex:1;min-width:220px;" />
+        <button class="btn-danger" id="toggleOverrideBtn" disabled>Cut Off Same-Day Fast Early (Today)</button>
+      </div>
+      <div class="status-line" id="overrideStatus">Lock this browser to a store/location to enable the Fast cutoff override. Automatically resets tomorrow (NZ time).</div>
+    </div>
+  </div>
+
+  <script>
+    const FALLBACK_HOLIDAYS_URL = 'https://raw.githubusercontent.com/Incognitonz/splendid-lightspeed-webhook/main/netlify/functions/holidays.json';
+    const STORE_LOCK_KEY = 'splendid_store_lock';
+
+    let holidaysList = [];
+    let fastOverrideActive = false;
+    let lockedStore = null;
+
+    function getNzNow() {
+      const now = new Date();
+      return new Date(now.toLocaleString('en-US', { timeZone: 'Pacific/Auckland' }));
+    }
+
+    function getNzDateKey(dateObj = getNzNow()) {
+      const y = dateObj.getFullYear();
+      const m = String(dateObj.getMonth() + 1).padStart(2, '0');
+      const d = String(dateObj.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    function parseHolidayDate(ddmmyyyy) {
+      const [day, month, yr] = ddmmyyyy.split('/');
+      return `${yr}-${month.padStart(2, '0')}-${day.padStart(2, '0')}`;
+    }
+
+    function findHoliday(dateObj) {
+      const iso = getNzDateKey(dateObj);
+      return holidaysList.find(h => parseHolidayDate(h.ActualDate) === iso) || null;
+    }
+
+    function isOperatingDay(dateObj) {
+      return !findHoliday(dateObj);
+    }
+
+    function isBusinessDay(dateObj) {
+      const day = dateObj.getDay();
+      if (day === 0 || day === 6) return false;
+      return !findHoliday(dateObj);
+    }
+
+    function moveToNextOperatingDay(dateObj) {
+      const d = new Date(dateObj);
+      let adjustedHoliday = null;
+      for (let i = 0; i < 100; i++) {
+        const h = findHoliday(d);
+        if (!h) break;
+        adjustedHoliday = h.HolidayName;
+        d.setDate(d.getDate() + 1);
+      }
+      return { date: d, holiday: adjustedHoliday };
+    }
+
+    function moveToNextBusinessDay(dateObj) {
+      const d = new Date(dateObj);
+      let adjustedHoliday = null;
+      for (let i = 0; i < 100; i++) {
+        const h = findHoliday(d);
+        if (h) adjustedHoliday = h.HolidayName;
+        if (isBusinessDay(d)) break;
+        d.setDate(d.getDate() + 1);
+      }
+      return { date: d, holiday: adjustedHoliday };
+    }
+
+    function addBusinessDays(startDate, days) {
+      const d = new Date(startDate);
+      let added = 0;
+      let adjustedHoliday = null;
+      while (added < days) {
+        d.setDate(d.getDate() + 1);
+        const h = findHoliday(d);
+        if (h) adjustedHoliday = h.HolidayName;
+        if (isBusinessDay(d)) added++;
+      }
+      return { date: d, holiday: adjustedHoliday };
+    }
+
+    function formatDate(dateObj) {
+      return dateObj.toLocaleDateString('en-NZ', {
+        weekday: 'long',
+        month: 'short',
+        day: 'numeric',
+        year: 'numeric'
+      });
+    }
+
+    function calculateTurnarounds() {
+      const nz = getNzNow();
+      const hour = nz.getHours();
+      const day = nz.getDay();
+      const isWeekend = day === 0 || day === 6;
+      const cutoffHour = isWeekend ? 13 : 14;
+
+      // Fast (Colour)
+      let fastBase = new Date(nz);
+      const pastCutoff = fastOverrideActive || hour >= cutoffHour;
+      if (pastCutoff) fastBase.setDate(fastBase.getDate() + 1);
+      const fastRes = moveToNextOperatingDay(fastBase);
+
+      // 3 Day (Colour)
+      const d3Base = new Date(nz);
+      d3Base.setDate(d3Base.getDate() + 3);
+      const d3Res = moveToNextOperatingDay(d3Base);
+
+      // 1 Week (Colour)
+      const w1Base = new Date(nz);
+      w1Base.setDate(w1Base.getDate() + 7);
+      const w1Res = moveToNextOperatingDay(w1Base);
+
+      // 3 Day (B&W)
+      const bw3Res = addBusinessDays(nz, 3);
+
+      // 1 Week (B&W)
+      const bw1Base = new Date(nz);
+      bw1Base.setDate(bw1Base.getDate() + 7);
+      const bw1Res = moveToNextBusinessDay(bw1Base);
+
+      const cards = [
+        {
+          title: 'Fast',
+          type: 'Colour',
+          bw: false,
+          res: fastRes,
+          statusBadge: pastCutoff
+            ? (fastOverrideActive ? 'Override Cutoff' : 'After Cutoff')
+            : `Same Day (< ${cutoffHour}:00)`,
+          statusOpen: !pastCutoff,
+          override: fastOverrideActive,
+          rule: isWeekend ? 'Weekend cutoff: 1:00 PM (7 days/week)' : 'Weekday cutoff: 2:00 PM (7 days/week)'
+        },
+        {
+          title: '3 Day',
+          type: 'Colour',
+          bw: false,
+          res: d3Res,
+          rule: '+3 calendar days (skips public holidays)'
+        },
+        {
+          title: '1 Week',
+          type: 'Colour',
+          bw: false,
+          res: w1Res,
+          rule: '+7 calendar days (skips public holidays)'
+        },
+        {
+          title: '3 Day (B&W)',
+          type: 'B&W',
+          bw: true,
+          res: bw3Res,
+          rule: '+3 business days (skips weekends & holidays)'
+        },
+        {
+          title: '1 Week (B&W)',
+          type: 'B&W',
+          bw: true,
+          res: bw1Res,
+          rule: '+7 calendar days, next business day if weekend/holiday'
+        }
+      ];
+
+      const grid = document.getElementById('turnaroundGrid');
+      grid.innerHTML = cards.map(c => `
+        <div class="card ${c.bw ? 'bw' : 'colour'} ${c.override ? 'override-active' : ''}">
+          <div class="card-header">
+            <span class="card-title">${c.title}</span>
+            <span class="badge ${c.bw ? 'badge-bw' : 'badge-colour'}">${c.type}</span>
+          </div>
+          ${c.statusBadge ? `<div><span class="badge ${c.statusOpen ? 'badge-open' : 'badge-closed'}">${c.statusBadge}</span></div>` : ''}
+          <div class="due-date">${formatDate(c.res.date)}</div>
+          <div class="rule-note">${c.rule}</div>
+          ${c.res.holiday ? `<div class="holiday-note">Adjusted for ${c.res.holiday}</div>` : ''}
+        </div>
+      `).join('');
+    }
+
+    function renderNextHoliday() {
+      const box = document.getElementById('nextHolidayBox');
+      const todayIso = getNzDateKey();
+      const upcoming = holidaysList
+        .map(h => ({ ...h, iso: parseHolidayDate(h.ActualDate) }))
+        .filter(h => h.iso >= todayIso)
+        .sort((a, b) => a.iso.localeCompare(b.iso));
+
+      if (!upcoming.length) {
+        box.innerHTML = '<div class="rule-note">No upcoming holidays found in holidays.json.</div>';
+        return;
+      }
+
+      const next = upcoming[0];
+      const [y, m, d] = next.iso.split('-').map(Number);
+      const nextDate = new Date(y, m - 1, d);
+      const nzToday = getNzNow();
+      nzToday.setHours(0, 0, 0, 0);
+      const diffDays = Math.round((nextDate - nzToday) / (1000 * 60 * 60 * 24));
+      const whenLabel = diffDays === 0 ? 'Today' : diffDays === 1 ? 'Tomorrow' : `In ${diffDays} days`;
+
+      box.innerHTML = `
+        <div>
+          <div class="holiday-name">${next.HolidayName}</div>
+          <div class="rule-note">${next.DayOfWeek}, ${next.ActualDate} (${next.Type})</div>
+        </div>
+        <span class="badge badge-colour">${whenLabel}</span>
+      `;
+    }
+
+    async function loadHolidays() {
+      try {
+        let res = await fetch('/netlify/functions/holidays.json');
+        if (!res.ok) res = await fetch(FALLBACK_HOLIDAYS_URL);
+        const data = await res.json();
+        holidaysList = data?.holidaysData?.allHolidays || [];
+      } catch (e) {
+        console.error('Failed to load holidays:', e);
+        holidaysList = [];
+      }
+      renderNextHoliday();
+      calculateTurnarounds();
+    }
+
+    function updateClock() {
+      const nz = getNzNow();
+      document.getElementById('nzClock').textContent = nz.toLocaleTimeString('en-NZ', { hour12: true });
+      document.getElementById('nzDate').textContent = formatDate(nz) + ' (NZ)';
+      calculateTurnarounds();
+    }
+
+    function renderStoreLockUI() {
+      const setup = document.getElementById('storeSetup');
+      const lockedBar = document.getElementById('storeLockedBar');
+      const badge = document.getElementById('lockedStoreBadge');
+      const toggleBtn = document.getElementById('toggleOverrideBtn');
+
+      if (lockedStore) {
+        setup.style.display = 'none';
+        lockedBar.style.display = 'flex';
+        badge.textContent = `Locked to: ${lockedStore}`;
+        toggleBtn.disabled = false;
+      } else {
+        setup.style.display = 'flex';
+        lockedBar.style.display = 'none';
+        toggleBtn.disabled = true;
+      }
+      renderOverrideButton();
+    }
+
+    function renderOverrideButton() {
+      const btn = document.getElementById('toggleOverrideBtn');
+      const status = document.getElementById('overrideStatus');
+      if (!lockedStore) {
+        btn.className = 'btn-danger';
+        btn.textContent = 'Cut Off Same-Day Fast Early (Today)';
+        status.textContent = 'Lock this browser to a store/location to enable the Fast cutoff override. Automatically resets tomorrow (NZ time).';
+        return;
+      }
+      if (fastOverrideActive) {
+        btn.className = 'btn-success';
+        btn.textContent = 'Restore Normal Fast Cutoff';
+        status.textContent = `ACTIVE for "${lockedStore}" today (${getNzDateKey()}): Same-day Fast is cut off early and rolls to the next operating day.`;
+      } else {
+        btn.className = 'btn-danger';
+        btn.textContent = 'Cut Off Same-Day Fast Early (Today)';
+        status.textContent = `Normal cutoff active for "${lockedStore}" today (${getNzDateKey()}).`;
+      }
+    }
+
+    async function syncOverrideFromServer() {
+      if (!lockedStore) return;
+      try {
+        const res = await fetch(`/.netlify/functions/fast-override?storeKey=${encodeURIComponent(lockedStore)}`);
+        if (!res.ok) return;
+        const data = await res.json();
+        fastOverrideActive = Boolean(data.override && data.override.active);
+        renderOverrideButton();
+        calculateTurnarounds();
+      } catch (e) {
+        console.error('Could not sync override:', e);
+      }
+    }
+
+    document.getElementById('storeSelect').addEventListener('change', (e) => {
+      document.getElementById('customStoreInput').style.display = e.target.value === 'custom' ? 'inline-block' : 'none';
+    });
+
+    document.getElementById('lockStoreBtn').addEventListener('click', () => {
+      const sel = document.getElementById('storeSelect').value;
+      const val = sel === 'custom' ? document.getElementById('customStoreInput').value.trim() : sel;
+      if (!val) return;
+      lockedStore = val.toLowerCase();
+      localStorage.setItem(STORE_LOCK_KEY, lockedStore);
+      renderStoreLockUI();
+      syncOverrideFromServer();
+    });
+
+    document.getElementById('unlockStoreBtn').addEventListener('click', () => {
+      lockedStore = null;
+      fastOverrideActive = false;
+      localStorage.removeItem(STORE_LOCK_KEY);
+      renderStoreLockUI();
+      calculateTurnarounds();
+    });
+
+    document.getElementById('toggleOverrideBtn').addEventListener('click', async () => {
+      if (!lockedStore) return;
+      const nextState = !fastOverrideActive;
+      const reason = document.getElementById('overrideReason').value.trim();
+      try {
+        const res = await fetch('/.netlify/functions/fast-override', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ storeKey: lockedStore, active: nextState, reason })
+        });
+        if (res.ok) {
+          const data = await res.json();
+          fastOverrideActive = Boolean(data.override && data.override.active);
+          renderOverrideButton();
+          calculateTurnarounds();
+        }
+      } catch (e) {
+        console.error('Failed to update override:', e);
+      }
+    });
+
+    // Init
+    lockedStore = localStorage.getItem(STORE_LOCK_KEY) || null;
+    renderStoreLockUI();
+    updateClock();
+    loadHolidays();
+    syncOverrideFromServer();
+    setInterval(updateClock, 1000);
+  </script>
 </body>
 </html>
