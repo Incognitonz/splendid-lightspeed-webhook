@@ -356,7 +356,26 @@ exports.handler = async (event, context) => {
       return adjustedDate;
     };
 
-    const calculateDueDate = async (turnaroundType, isBwFilm = false) => {
+    const isFastOverrideActive = async () => {
+      try {
+        const host = event.headers?.host;
+        if (!host) return false;
+        const protocol = host.includes('localhost') || host.includes('127.0.0.1') ? 'http' : 'https';
+        const res = await fetch(`${protocol}://${host}/.netlify/functions/fast-override`);
+        if (!res.ok) return false;
+        const payload = await res.json();
+        const overrides = payload.overrides || {};
+        const outletId = String(data.outlet_id || data.sale?.outlet_id || '').trim().toLowerCase();
+        const registerId = String(data.register_id || data.sale?.register_id || '').trim().toLowerCase();
+        const keysToCheck = [registerId, outletId, 'all'].filter(Boolean);
+        return keysToCheck.some(k => overrides[k]?.active === true);
+      } catch (err) {
+        console.error('Error checking fast override:', err.message);
+        return false;
+      }
+    };
+
+    const calculateDueDate = async (turnaroundType, isBwFilm = false, fastOverrideActive = false) => {
       const now = new Date();
       const nzTime = new Date(now.toLocaleString("en-US", {timeZone: "Pacific/Auckland"}));
       const currentHour = nzTime.getHours();
@@ -368,7 +387,7 @@ exports.handler = async (event, context) => {
           const isWeekend = currentDay === 0 || currentDay === 6;
           const cutoffHour = isWeekend ? 13 : 14;
           
-          if (currentHour < cutoffHour) {
+          if (!fastOverrideActive && currentHour < cutoffHour) {
             dueDate = new Date(nzTime);
           } else {
             const tomorrow = new Date(nzTime);
@@ -441,8 +460,9 @@ exports.handler = async (event, context) => {
             
             const turnaroundType = getTurnaroundType(productId);
             const isBw = isBwFilm(productId);
+            const fastOverride = turnaroundType === 'fast' ? await isFastOverrideActive() : false;
             
-            const dueDate = await calculateDueDate(turnaroundType, isBw);
+            const dueDate = await calculateDueDate(turnaroundType, isBw, fastOverride);
             const dueDateFormatted = formatDate(dueDate);
             
             let dueDateDisplay = holidayEncountered 
