@@ -438,7 +438,10 @@
         let res = await fetch('/netlify/functions/holidays.json');
         if (!res.ok) res = await fetch(FALLBACK_HOLIDAYS_URL);
         const data = await res.json();
-        holidaysList = data?.holidaysData?.allHolidays || [];
+        const hd = data?.holidaysData;
+        holidaysList = Array.isArray(hd?.allHolidays) && hd.allHolidays.length
+          ? hd.allHolidays
+          : Object.values(hd?.years || {}).flat();
       } catch (e) {
         console.error('Failed to load holidays:', e);
         holidaysList = [];
